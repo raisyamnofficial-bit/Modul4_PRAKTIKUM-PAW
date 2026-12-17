@@ -19,6 +19,39 @@ class HomeController extends Controller
         // 4. Lakukan paginasi 8 data dengan withQueryString()
         // 5. Ambil list penerbit unik untuk opsi dropdown filter
         // 6. Return view 'home' dengan data buku dan list penerbit
+         $search = $request->input('search');
+$penerbitFilter = $request->input('penerbit');
+$statusFilter = $request->input('status');
+$sort = $request->input('sort', 'terbaru');
+
+$query = Buku::when($search, function ($q, $search) {
+    return $q->where('judul', 'like', "%{$search}%")
+             ->orWhere('penulis', 'like', "%{$search}%")
+             ->orWhere('penerbit', 'like', "%{$search}%");
+});
+
+if ($penerbitFilter) {
+    $query->where('penerbit', $penerbitFilter);
+}
+
+if ($statusFilter === 'tersedia') {
+    $query->where('stok', '>', 0);
+} elseif ($statusFilter === 'habis') {
+    $query->where('stok', '=', 0);
+}
+
+if ($sort == 'judul') {
+    $query->orderBy('judul', 'asc');
+} elseif ($sort == 'tahun') {
+    $query->orderBy('tahun_terbit', 'desc');
+} elseif ($sort == 'stok') {
+    $query->orderBy('stok', 'desc');
+} else {
+    $query->latest();
+}
+
+$buku = $query->paginate(8)->withQueryString();
+$listPenerbit = Buku::select('penerbit')->distinct()->pluck('penerbit');
 
         $buku = Buku::paginate(8);
         $listPenerbit = collect();
@@ -32,6 +65,6 @@ class HomeController extends Controller
     public function show(Buku $buku)
     {
         // TODO 3: Kembalikan view 'home_show' membawa data $buku
-        return view('home_show', compact('buku'));
+        return view('home', compact('buku', 'listPenerbit', 'search'));
     }
 }

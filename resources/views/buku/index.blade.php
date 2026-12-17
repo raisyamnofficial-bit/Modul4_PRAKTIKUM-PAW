@@ -70,6 +70,7 @@
                         <th class="ps-3" style="width: 50px;">No</th>
                         {{-- TODO 9: Tambahkan header kolom Sampul --}}
                         <th>Judul Buku</th>
+                        <th>Sampul</th>
                         <th>Penulis</th>
                         <th>Penerbit</th>
                         <th class="text-center">Tahun</th>
@@ -83,6 +84,13 @@
                             <td class="ps-3 text-muted">{{ $buku->firstItem() + $index }}</td>
                             {{-- TODO 9: Tampilkan thumbnail sampul buku ($item->cover) jika ada menggunakan asset('storage/' . $item->cover) --}}
                             <td class="fw-semibold text-dark">{{ $item->judul }}</td>
+                            <td>
+                                @if ($item->cover)
+                                    <img src="{{ asset('storage/' . $item->cover) }}" alt="Sampul Buku" style="width: 50px;">
+                                    @else
+                                    <span>-</span>
+                                @endif
+                            </td>
                             <td>{{ $item->penulis }}</td>
                             <td>{{ $item->penerbit }}</td>
                             <td class="text-center">{{ $item->tahun_terbit }}</td>
